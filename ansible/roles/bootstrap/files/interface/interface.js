@@ -18,6 +18,8 @@ const io = require('socket.io')(server, {
       'https://university-dev.dynatracelabs.com',
       'https://university-staging.dynatracelabs.com',
       'https://learn.university-staging.dynatracelabs.com',
+      'https://learn-v2.university.dynatrace.com',
+      'https://learn-v2-stg.university.dynatracelabs.com',
       'https://university.dynatrace.com',
       'https://learn.university.dynatrace.com',
     ],
