@@ -22,3 +22,10 @@ cloudwatch_log_group_region: 'us-east-1'
 # User defaults
 instance_user: 'dt_training'
 instance_password: 'dt_labs'
+
+# Retry policy for tasks that touch the network.
+# Most bootstrap failures here are transient - apt mirror 503s, NodeSource or
+# npm registry blips, snap store timeouts. Retry anything that leaves the
+# instance. Overridable via group_vars/all.yml.
+network_task_retries: 5
+network_task_delay: 10

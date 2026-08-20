@@ -1,15 +1,28 @@
 - name: Node.js - Configure apt source
-  ansible.builtin.shell: curl -sL https://deb.nodesource.com/setup_{{ nodejs_version }}.x | sudo bash -
+  ansible.builtin.shell: >-
+    set -o pipefail &&
+    curl -sSL --fail --retry {{ network_task_retries }}
+    --retry-delay {{ network_task_delay }} --retry-connrefused
+    https://deb.nodesource.com/setup_{{ nodejs_version }}.x | bash -
   args:
     executable: /bin/bash
   become: true
   become_user: root
+  register: nodesource_setup
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: nodesource_setup is succeeded
+  changed_when: true
 
 - name: Node.js - Update apt cache
   ansible.builtin.apt:
     update_cache: true
   become: true
   become_user: root
+  register: nodejs_apt_cache
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: nodejs_apt_cache is succeeded
 
 - name: Interface - Install Dependencies
   ansible.builtin.apt:
@@ -20,6 +33,10 @@
     state: present
   become: true
   become_user: root
+  register: interface_deps
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: interface_deps is succeeded
 
 - name: Instance Metadata - Get IMDSv2 Token
   ansible.builtin.uri:
@@ -96,3 +113,8 @@
     executable: /bin/bash
   become: true
   become_user: root
+  register: interface_npm_install
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: interface_npm_install is succeeded
+  changed_when: true

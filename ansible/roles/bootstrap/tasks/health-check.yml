@@ -17,6 +17,11 @@
     executable: /bin/bash
   become: true
   become_user: root
+  register: health_npm_install
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: health_npm_install is succeeded
+  changed_when: true
 
 - name: Health Check - Compile
   ansible.builtin.shell: ./node_modules/typescript/bin/tsc health-check.ts

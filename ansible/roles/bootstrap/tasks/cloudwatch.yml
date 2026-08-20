@@ -1,9 +1,27 @@
 ---
 # Install CloudWatch Agent
+# NOTE: this pulls `latest`, so the agent version is not pinned - see
+# docs/sandbox-architecture-options.md section 3.7 in the sandbox repo.
+- name: Cloudwatch Agent - Download package
+  ansible.builtin.get_url:
+    url: https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+    dest: /tmp/amazon-cloudwatch-agent.deb
+    mode: '0644'
+  register: cloudwatch_agent_download
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: cloudwatch_agent_download is succeeded
+
 - name: Cloudwatch Agent - Install
-  ansible.builtin.shell: |
-    wget https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
-    sudo dpkg -i -E ./amazon-cloudwatch-agent.deb
+  ansible.builtin.apt:
+    deb: /tmp/amazon-cloudwatch-agent.deb
+    state: present
+  become: true
+  become_user: root
+  register: cloudwatch_agent_install
+  retries: "{{ network_task_retries }}"
+  delay: "{{ network_task_delay }}"
+  until: cloudwatch_agent_install is succeeded
 
 - name: Cloudwatch Agent - Permissions
   ansible.builtin.shell: |
