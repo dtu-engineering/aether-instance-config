@@ -41,6 +41,10 @@
     executable: /bin/bash
   become: true
   become_user: root
+  # The password is embedded directly in this command. no_log makes Ansible
+  # redact the result (including `cmd`) before any callback plugin - the
+  # OpenTelemetry one included - ever sees it.
+  no_log: true
 
 - name: User - Update Permissions
   ansible.builtin.shell: 'usermod -aG sudo {{ instance_user }}'
