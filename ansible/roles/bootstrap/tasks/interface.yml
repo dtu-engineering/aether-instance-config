@@ -30,6 +30,11 @@
       - jq
       - nginx
       - nodejs
+      # node-pty (interface dependency) has no prebuilt Linux binary and is
+      # compiled by node-gyp during npm install, which needs make, g++ and
+      # python3. Base images no longer ship these, so install them here.
+      - build-essential
+      - python3
     state: present
   become: true
   become_user: root
